@@ -1,0 +1,41 @@
+Login_option = input('Sign Up / Sign in: ', 's');
+Admin_code = 19171922
+
+% --- minimal "database" in memory ---
+if ~exist('users','var') || isempty(users)
+    users = struct('id', {}, 'username', {}, 'password', {});
+end
+
+% --- sign up ---
+uname = strtrim(input('Choose username: ', 's'));
+pwd   = input('Choose password: ', 's');
+
+% basic checks
+if uname == "" || pwd == ""
+    disp('Error: username and password cannot be empty.');
+    return
+end
+
+% unique username (case-insensitive)
+if ~isempty(users) && any(strcmpi({users.username}, uname))
+    disp('Error: username already exists. Pick another.');
+    return
+end
+
+% figure out the next 7-digit ID
+if isempty(users)
+    nextNum = 1;
+else
+    lastNums = cellfun(@str2double, {users.id});  % convert '0000007' -> 7
+    nextNum  = max(lastNums) + 1;
+end
+newId = sprintf('%07d', nextNum);  % e.g., 0000001, 0000002, ...
+
+% append to the END of the array
+users(end+1) = struct( ...
+    'id', newId, ...
+    'username', uname, ...
+    'password', pwd);
+
+fprintf('Account created! Your ID is %s\n', newId);
+

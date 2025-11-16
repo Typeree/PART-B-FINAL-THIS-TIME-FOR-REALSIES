@@ -1,0 +1,52 @@
+function UserInfo = SIgnUp() % Im too lazy to fix the file name I is capital
+
+userDataFile = 'UserData.mat'; % for the rest of the info
+idFile = 'ID_counter.mat'; % making a new ID file (my storage is going to be ruined)
+baseID = 1000000; % ADU ID inspiration
+
+if isfile(idFile) % see the last ID
+    loadedData = load(idFile, 'lastID'); % see if it exists
+    lastID = loadedData.lastID; % loading the variables
+else
+    lastID = baseID; 
+end
+newID = lastID + 1; % new id
+
+if isfile(userDataFile) % checking if the table already exists
+    loadedTable = load(userDataFile);
+    if isfield(loadedTable, 'Information')
+        Information = loadedTable.Information;
+    else
+        Information = table([], [], [], [],'VariableNames', {'Name', 'Password', 'ID', 'Role'});
+    end
+else
+    Information = table([], [], [], [],'VariableNames', {'Name', 'Password', 'ID', 'Role'});
+end
+
+LUser = input('Enter New Username: ', 's');
+Lpass = input('Password: ', 's');
+RoleS = input('if you are a admin enter the secret code if not ignore: ');
+
+while isempty(LUser) || isempty(Lpass) 
+    disp('Username or password cannot be empty. Try again :) ');
+    LUser = input('Enter New Username: ', 's');
+    Lpass = input('Password: ', 's');
+end
+
+if RoleS == 191722
+    Role = 'Admin';
+else
+    Role = 'Student';
+end
+
+UserInfo = table({LUser}, {Lpass}, newID, {Role},'VariableNames', {'Name', 'Password', 'ID', 'Role'}); % the table
+
+Information = [Information; UserInfo]; 
+save(userDataFile, 'Information');
+
+lastID = newID;
+save(idFile, 'lastID');
+
+fprintf('Welcome %s your Id is %d and your Role is: %s.\n', LUser, newID, Role);
+
+end
